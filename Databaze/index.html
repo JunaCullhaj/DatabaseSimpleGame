@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<title>Tech Learning</title>
+<style>
+body {
+  font-family: 'Courier New', monospace;
+  background: #0a0a0a;
+  color: #f0f0f0;
+  display: flex;
+  justify-content: center;
+  padding: 30px 0;
+  margin:0;
+}
+.card {
+  background: linear-gradient(#222,#111);
+  width: 700px;
+  padding: 25px 30px;
+  border-radius: 15px;
+  border: 3px solid #ffcc00;
+  margin-bottom: 30px;
+  box-shadow: 0 0 20px #ffcc00;
+}
+h1 { font-size: 24px; color: #ffcc00; margin-bottom:10px;}
+p { font-size: 14px; line-height:1.6; margin-bottom:15px; }
+textarea {
+  width: 100%;
+  height: 90px;
+  font-family: monospace;
+  font-size: 14px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #f0f0f0;
+  background:#111;
+  color:#f0f0f0;
+  margin-bottom:10px;
+}
+button {
+  width:48%;
+  margin-top:10px;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  background: #ffcc00;
+  color: #111;
+  font-weight:bold;
+  font-size: 14px;
+  cursor:pointer;
+  transition: transform 0.15s, background 0.2s;
+}
+button:hover { background: #ffe066; transform: translateY(-2px); }
+button.hint { background: #111; border:1px dashed #f0f0f0; color:#ffcc00; margin-left:4%; }
+.log, .liveCode {
+  background: #222;
+  padding:12px;
+  border-radius:8px;
+  height:130px;
+  overflow-y:auto;
+  font-size:13px;
+  margin-top:10px;
+  white-space: pre-wrap;
+  border:1px solid #ffcc00;
+}
+.hidden{display:none;}
+.navigation{margin-top:15px; display:flex; justify-content:space-between;}
+#animation1,#animation2,#animation3{
+  position: relative;
+  height:90px;
+  margin: 15px 0;
+  background: #333;
+  border-radius: 12px;
+  box-shadow: inset 0 0 10px #000;
+}
+.account {
+  width: 90px; height: 40px; background: #444; text-align:center;
+  line-height:40px; border-radius:8px; position: absolute; top:25px;
+  color:#fff; box-shadow: 0 0 5px #000; font-weight:bold;
+}
+.coin {
+  width: 22px; height: 22px; background: gold;
+  border-radius: 50%; position: absolute; top:30px;
+  box-shadow: 0 0 6px #ff0;
+}
+@keyframes celebrate {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-60px) scale(0.5); }
+}
+.celebration {
+  position: absolute;
+  font-size: 24px;
+  animation: celebrate 1s ease-out forwards;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<div class="card">
+
+<!-- LEVEL 1 -->
+<div id="level1">
+<h1>Level 1 – Transaction</h1>
+<p>Transfero para nga llogaria <strong>A</strong> te <strong>B</strong>. Një incident ndodh gjatë procesit ku të dhënat nuk u transferuan si duhet. Shkruaj komandën SQL që rikthen gjendjen e mëparshme.</p>
+<div id="animation1">
+  <div class="account" style="left:50px">A</div>
+  <div class="account" style="left:450px">B</div>
+</div>
+<div class="liveCode" id="live1">-- Transaksioni po ekzekutohet...</div>
+<textarea id="sql1" placeholder="Shkruaj SQL këtu..."></textarea>
+<div class="navigation">
+  <button onclick="hintLevel1()" class="hint">Hint</button>
+  <button onclick="checkLevel1()">Execute</button>
+</div>
+<div class="log" id="log1">Log do të shfaqet këtu...</div>
+<div class="navigation">
+  <button disabled>Back</button>
+  <button id="toLevel2" class="hidden" onclick="goLevel2()">Next →</button>
+</div>
+</div>
+
+<!-- LEVEL 2 -->
+<div id="level2" class="hidden">
+<h1>Level 2 – Checkpoint</h1>
+<p>Checkpoint ruan gjendjen e DB. Shkruaj komandën SQL për rikuperim nga checkpoint.</p>
+<div id="animation2">
+  <div class="account" style="left:50px">Orders</div>
+  <div class="account" style="left:250px">Payments</div>
+  <div class="account" style="left:450px">DB</div>
+</div>
+<div class="liveCode" id="live2">BEGIN TRANSACTION;
+INSERT INTO orders VALUES(101, 5, 500.00, 'pending');
+UPDATE payments SET status='processing' WHERE order_id=101;
+CHECKPOINT;</div>
+<div style="margin-top:15px; padding:12px; background:#222; border-radius:8px; border:1px solid #ffcc00; font-size:12px;">
+  <strong style="color:#ffcc00;">📊 Database Schema:</strong>
+  <pre style="color:#ffcc00; margin-top:8px;">
+CREATE TABLE orders (
+  order_id INT PRIMARY KEY,
+  customer_id INT,
+  amount DECIMAL(10,2),
+  status VARCHAR(20)
+);
+
+CREATE TABLE payments (
+  payment_id INT PRIMARY KEY,
+  order_id INT,
+  amount DECIMAL(10,2),
+  status VARCHAR(20),
+  FOREIGN KEY (order_id) REFERENCES orders(order_id)
+);
+
+CHECKPOINT; -- Ruan gjendjen aktuale
+  </pre>
+</div>
+<textarea id="sql2" placeholder="Shkruaj komandën për rikuperim nga checkpoint..."></textarea>
+<div class="navigation">
+  <button onclick="hintLevel2()" class="hint">Hint</button>
+  <button onclick="checkLevel2()">Execute</button>
+</div>
+<div class="log" id="log2">Log do të shfaqet këtu...</div>
+<div class="navigation">
+  <button onclick="goLevel1()">← Back</button>
+  <button id="toLevel3" class="hidden" onclick="goLevel3()">Next →</button>
+</div>
+</div>
+
+<!-- LEVEL 3 -->
+<div id="level3" class="hidden">
+<h1>Level 3 – Deadlock</h1>
+<p>Deadlock ndodh kur dy transaksione presin njëra-tjetrën. Shkruaj komandën SQL për të zgjidhur situatën duke e rikuperuar DB.</p>
+<div id="animation3">
+  <div class="account" style="left:50px">A</div>
+  <div class="account" style="left:350px">B</div>
+</div>
+<div class="liveCode" id="live3">-- Transaksione po ekzekutohen...</div>
+<textarea id="sql3" placeholder="Shkruaj komandën për të zgjidhur deadlock..."></textarea>
+<div class="navigation">
+  <button onclick="hintLevel3()" class="hint">Hint</button>
+  <button onclick="checkLevel3()">Execute</button>
+</div>
+<div class="log" id="log3">Log do të shfaqet këtu...</div>
+<div class="navigation">
+  <button onclick="goLevel2()">← Back</button>
+  <button id="finish" class="hidden">🎉 Finish!</button>
+</div>
+</div>
+
+</div>
+
+<script>
+function celebrate(elementId) {
+  const container = document.getElementById(elementId);
+  const emojis = ['🎉', '⭐', '✨', '🌟', '💫'];
+  for(let i = 0; i < 8; i++) {
+    const emoji = document.createElement('div');
+    emoji.className = 'celebration';
+    emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    emoji.style.left = Math.random() * 100 + '%';
+    emoji.style.top = '0px';
+    container.appendChild(emoji);
+    setTimeout(() => emoji.remove(), 1000);
+  }
+}
+
+// --- LEVEL 1 ---
+let hint1=0, level1done=false;
+function animateLevel1(){
+  const anim=document.getElementById("animation1");
+  anim.innerHTML='<div class="account" style="left:50px">A</div><div class="account" style="left:450px">B</div>';
+  const coin=document.createElement("div"); coin.className="coin"; coin.style.left="90px"; anim.appendChild(coin);
+  let pos=90;
+  document.getElementById("live1").innerText=`BEGIN TRANSACTION;\nUPDATE account SET balance = balance - 100 WHERE id='A';\nUPDATE account SET balance = balance + 100 WHERE id='B';\n-- Incident ndodh`;
+  const interval=setInterval(()=>{
+    pos+=3; coin.style.left=pos+"px";
+    document.getElementById("log1").innerHTML=`💰 Transferim: A → B`;
+    if(pos>250){clearInterval(interval);document.getElementById("log1").innerHTML+="<br>💥 Incident! Shkruaj SQL për rikuperim.";}
+  },40);
+}
+animateLevel1();
+function checkLevel1(){
+  const val=document.getElementById("sql1").value.trim().toUpperCase().replace(/;$/,'');
+  if(val==="ROLLBACK"){
+    level1done=true;
+    celebrate("animation1");
+    document.getElementById("log1").innerHTML="💚 Transaksioni u anullua me sukses!<br>📘 <strong>ROLLBACK</strong> rikthen DB në gjendjen e mëparshme.<br><br>✅ Bravo! Vazhdo në nivelin 2!";
+    document.getElementById("toLevel2").classList.remove("hidden");
+    // Continue animation
+    const anim=document.getElementById("animation1");
+    const coin=anim.querySelector(".coin");
+    if(coin) {
+      coin.style.left="90px";
+      let pos=90;
+      const interval=setInterval(()=>{
+        pos+=3; coin.style.left=pos+"px";
+        if(pos>450){clearInterval(interval);coin.style.left="90px";}
+      },40);
+      setTimeout(() => clearInterval(interval), 5000);
+    }
+  } else document.getElementById("log1").innerHTML="❌ Gabim. Provoni ROLLBACK.";
+}
+function hintLevel1(){const hints=["Transaksioni nuk përfundoi.","Ndryshimet nuk ruhen.","Mendo për ROLLBACK."]; if(hint1<hints.length) document.getElementById("log1").innerHTML="💡 "+hints[hint1++]}
+function goLevel2() {
+  window.scrollTo(0, 0);
+  document.getElementById("level1").classList.add("hidden");
+  document.getElementById("level2").classList.remove("hidden");
+  document.getElementById("level3").classList.add("hidden");
+  animateLevel2();
+}
+function goLevel1(){
+  window.scrollTo(0, 0);
+  document.getElementById("level1").classList.remove("hidden");
+  document.getElementById("level2").classList.add("hidden");
+  document.getElementById("level3").classList.add("hidden");
+}
+
+// --- LEVEL 2 ---
+let hint2=0, level2done=false;
+function animateLevel2(){
+  const anim=document.getElementById("animation2");
+  anim.innerHTML='<div class="account" style="left:50px">Orders</div><div class="account" style="left:250px">Payments</div><div class="account" style="left:450px">DB</div>';
+  const coin=document.createElement("div"); coin.className="coin"; coin.id="level2Coin"; coin.style.left="90px"; anim.appendChild(coin);
+  let pos=90;
+  document.getElementById("live2").innerText=`BEGIN TRANSACTION;\nINSERT INTO orders VALUES(101, 5, 500.00, 'pending');\nUPDATE payments SET status='processing' WHERE order_id=101;\nCHECKPOINT;`;
+  const interval=setInterval(()=>{
+    pos+=4; coin.style.left=pos+"px";
+    document.getElementById("log2").innerHTML=`💰 Transaksione duke lëvizur...`;
+    if(pos>400){clearInterval(interval);document.getElementById("log2").innerHTML+="<br>💥 Incident! Shkruaj SQL për rikuperim nga checkpoint.";}
+  },40);
+}
+function checkLevel2(){
+  const val=document.getElementById("sql2").value.trim().toUpperCase().replace(/;$/,'');
+  if(val.includes("ROLLBACK")||val.includes("CHECKPOINT")||val.includes("RECOVER")){
+    level2done=true;
+    celebrate("animation2");
+    document.getElementById("log2").innerHTML="💚 Rikuperim nga checkpoint i suksesshëm!<br>📘 <strong>RECOVER / ROLLBACK TO CHECKPOINT</strong> rikthen DB në gjendjen e checkpoint-it.<br><br>✅ Përpiqje e shkëlqyer! Vazhdo në Level 3!";
+    document.getElementById("toLevel3").classList.remove("hidden");
+    // Continue animation
+    const anim=document.getElementById("animation2");
+    const coin=document.getElementById("level2Coin");
+    if(coin) {
+      coin.style.left="90px";
+      let pos=90;
+      const interval=setInterval(()=>{
+        pos+=4; coin.style.left=pos+"px";
+        if(pos>450){clearInterval(interval);coin.style.left="90px";}
+      },40);
+      setTimeout(() => clearInterval(interval), 5000);
+    }
+  } else document.getElementById("log2").innerHTML="❌ Gabim. Provoni RECOVER / CHECKPOINT.";
+}
+function hintLevel2(){const hints=["DB ruan gjendjen herë pas here.","Rikuperimi fillon nga checkpoint.","Mendo si të rikuperosh gjendjen e DB."]; if(hint2<hints.length) document.getElementById("log2").innerHTML="💡 "+hints[hint2++]}
+function goLevel3(){
+  if(level2done){
+    window.scrollTo(0, 0);
+    document.getElementById("level1").classList.add("hidden");
+    document.getElementById("level2").classList.add("hidden");
+    document.getElementById("level3").classList.remove("hidden");
+    animateLevel3();
+  } else document.getElementById("log2").innerHTML="Duhet të zgjidhësh Level 2.";
+}
+function goLevel2(){
+  window.scrollTo(0, 0);
+  document.getElementById("level1").classList.add("hidden");
+  document.getElementById("level2").classList.remove("hidden");
+  document.getElementById("level3").classList.add("hidden");
+}
+
+// --- LEVEL 3 ---
+let hint3=0, level3done=false;
+function animateLevel3(){
+  const anim=document.getElementById("animation3");
+  anim.innerHTML='<div class="account" style="left:50px">A</div><div class="account" style="left:350px">B</div>';
+  const coinA=document.createElement("div"); const coinB=document.createElement("div");
+  coinA.className="coin"; coinB.className="coin";
+  coinA.style.left="90px"; coinA.style.top="30px"; coinB.style.left="380px"; coinB.style.top="50px";
+  anim.appendChild(coinA); anim.appendChild(coinB);
+  let posA=90,posB=380;
+  document.getElementById("live3").innerText=`BEGIN TRANSACTION t1;\nUPDATE account SET balance=balance-50 WHERE id='A';\nUPDATE account SET balance=balance+50 WHERE id='B';\nBEGIN TRANSACTION t2;\nUPDATE account SET balance=balance-30 WHERE id='B';\nUPDATE account SET balance=balance+30 WHERE id='A';\n-- Deadlock ndodh`;
+  const interval=setInterval(()=>{
+    posA+=2; posB-=2;
+    coinA.style.left=posA+"px"; coinB.style.left=posB+"px";
+    document.getElementById("log3").innerHTML=`Deadlock: Transaksionet presin njëra-tjetrën...`;
+    if(posA>=230){clearInterval(interval);document.getElementById("log3").innerHTML+="<br>💥 Deadlock ndodhi!"}
+  },40);
+}
+function checkLevel3(){
+  const val=document.getElementById("sql3").value.trim().toUpperCase().replace(/;$/,'');
+  if(val.includes("ROLLBACK")||val.includes("KILL SESSION")){
+    level3done=true;
+    celebrate("animation3");
+    document.getElementById("log3").innerHTML="💚 Deadlock u zgjidh!<br>📘 <strong>ROLLBACK / KILL SESSION</strong> anullon një transaksion dhe zgjidh deadlock-un.<br><br>✅ Fenomenal! I plotësove të gjithë nivelet!";
+    document.getElementById("finish").classList.remove("hidden");
+    // Continue animation
+    const anim=document.getElementById("animation3");
+    const coinA=anim.querySelectorAll(".coin")[0];
+    const coinB=anim.querySelectorAll(".coin")[1];
+    if(coinA && coinB) {
+      coinA.style.left="90px"; coinB.style.left="380px";
+      let posA=90, posB=380;
+      const interval=setInterval(()=>{
+        posA+=2; posB-=2;
+        coinA.style.left=posA+"px"; coinB.style.left=posB+"px";
+        if(posA>350){clearInterval(interval);coinA.style.left="90px"; coinB.style.left="380px";}
+      },40);
+      setTimeout(() => clearInterval(interval), 5000);
+    }
+  } else document.getElementById("log3").innerHTML="❌ Gabim. Provoni ROLLBACK.";
+}
+function hintLevel3(){const hints=["Transaksionet presin njëra-tjetrën.","Njëra duhet të anulohet.","Mendo për ROLLBACK për deadlock."]; if(hint3<hints.length) document.getElementById("log3").innerHTML="💡 "+hints[hint3++]}
+</script>
+</body>
+</html>
